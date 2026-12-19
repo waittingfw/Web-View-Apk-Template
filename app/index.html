@@ -1,1762 +1,1657 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="forest">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>暖心经期助手 · 本地智能备忘录</title>
+  <title>青禾工作日志 · 护眼绿工作台</title>
   <style>
-    /* ==========================================================================
-       设计变量与现代柔和治愈色系 (零外部依赖，内置系统无衬线字体栈)
-       ========================================================================== */
     :root {
-      --bg-page: #faf8f6;           /* 暖白底色 */
-      --bg-card: #ffffff;           /* 纯净卡片底色 */
-      --bg-subtle: #f4f1ee;         /* 次级区域底色 */
-      --text-primary: #373534;      /* 柔和深灰主文字 */
-      --text-secondary: #76716e;    /* 暖灰次要文字 */
-      --text-muted: #a8a29e;        /* 辅助提示文字 */
-      --border-light: #ebe6e1;      /* 细腻边框 */
+      --bg-app: #e7f0e9;
+      --bg-panel: #f5faf6;
+      --bg-card: #ffffff;
+      --bg-subtle: #edf5ef;
+      --bg-hover: #e2eee5;
+      --border: #cde0d2;
+      --border-strong: #b3cfb9;
+      --text-main: #1b3022;
+      --text-sub: #4b6955;
+      --text-muted: #789481;
+      --accent: #276749;
+      --accent-hover: #1e523a;
+      --accent-soft: #d6eadc;
+      --accent-text: #ffffff;
+      --warn: #c05621;
+      --warn-bg: #feebc8;
+      --danger: #c53030;
+      --danger-bg: #fed7d7;
+      --success: #2f855a;
+      --success-bg: #c6f6d5;
+      --shadow-sm: 0 2px 8px rgba(27, 48, 34, 0.05);
+      --shadow-md: 0 8px 24px rgba(27, 48, 34, 0.08);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+    }
 
-      /* 生理阶段专属低饱和度色系 */
-      --coral-main: #e87a7a;        /* 经期主色：低饱和珊瑚粉 */
-      --coral-dark: #d45d5d;        /* 经期悬停/强调 */
-      --coral-light: #fdf0f0;       /* 经期浅底 */
-      --coral-border: #f5c2c2;      /* 预测经期虚线框 */
+    [data-theme="light"] {
+      --bg-app: #f3f5f7;
+      --bg-panel: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --accent-text: #ffffff;
+    }
 
-      --sage-main: #7da893;         /* 卵泡/健康提示：鼠尾草绿 */
-      --sage-light: #eef5f1;
-
-      --lavender-main: #9b8ec4;     /* 排卵/易孕期：柔和紫 */
-      --lavender-light: #f3f0fa;
-      --lavender-dot: #7c6bb0;
-
-      --amber-main: #d99b52;        /* 黄体期/温和提醒：暖杏色 */
-      --amber-light: #fbf4eb;
-
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --shadow-card: 0 4px 20px rgba(55, 53, 52, 0.04);
-      --shadow-modal: 0 12px 36px rgba(55, 53, 52, 0.14);
-      --transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    [data-theme="dark"] {
+      --bg-app: #101914;
+      --bg-panel: #16231c;
+      --bg-card: #1c2c23;
+      --bg-subtle: #22352a;
+      --bg-hover: #283f32;
+      --border: #2c4436;
+      --border-strong: #3a5947;
+      --text-main: #e4f0e8;
+      --text-sub: #a3c2ae;
+      --text-muted: #6e8f7a;
+      --accent: #48bb78;
+      --accent-hover: #38a169;
+      --accent-soft: rgba(72, 187, 120, 0.18);
+      --accent-text: #0f1c14;
+      --warn: #f6ad55;
+      --warn-bg: rgba(246, 173, 85, 0.16);
+      --danger: #fc8181;
+      --danger-bg: rgba(252, 129, 129, 0.16);
+      --success: #68d391;
+      --success-bg: rgba(104, 211, 145, 0.16);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      line-height: 1.55;
-      padding-bottom: 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* 布局容器 */
     .app-container {
-      max-width: 1040px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 20px 16px;
+      padding: 20px 24px 48px;
     }
 
     /* 顶部栏 */
-    header {
+    .topbar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
       flex-wrap: wrap;
-      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--coral-main), #f09e9e);
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-text);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(232, 122, 122, 0.28);
-    }
-
-    .brand h1 {
-      font-size: 1.25rem;
+      font-size: 20px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      box-shadow: 0 4px 10px rgba(39, 103, 73, 0.22);
     }
 
-    .brand p {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .privacy-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: var(--sage-main);
-      background: var(--sage-light);
-      padding: 6px 12px;
-      border-radius: 99px;
-      font-weight: 500;
-    }
-
-    /* 顶部状态看板 */
-    .hero-card {
-      background: var(--bg-card);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-card);
-      border: 1px solid var(--border-light);
-      margin-bottom: 20px;
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 24px;
-      align-items: center;
-    }
-
-    @media (max-width: 768px) {
-      .hero-card {
-        grid-template-columns: 1fr;
-        padding: 20px;
-        gap: 18px;
-      }
-    }
-
-    .status-main {
+    .brand-info h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      align-items: center;
+      gap: 8px;
     }
 
-    .phase-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      width: fit-content;
-      padding: 5px 13px;
-      border-radius: 99px;
-      font-size: 0.85rem;
+    .brand-badge {
+      font-size: 11px;
       font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
-    .phase-pill.period { background: var(--coral-light); color: var(--coral-dark); }
-    .phase-pill.follicular { background: var(--sage-light); color: #4f7d67; }
-    .phase-pill.ovulation { background: var(--lavender-light); color: var(--lavender-dot); }
-    .phase-pill.luteal { background: var(--amber-light); color: #a87132; }
-    .phase-pill.empty { background: var(--bg-subtle); color: var(--text-secondary); }
-
-    .countdown-title {
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-    }
-
-    .countdown-number {
-      font-size: 2.3rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      color: var(--text-primary);
-    }
-
-    .countdown-number span {
-      font-size: 1rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-left: 4px;
-    }
-
-    .care-tip {
-      background: var(--bg-subtle);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      color: var(--text-secondary);
+    .brand-meta {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 2px;
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    /* 快捷操作区 */
-    .quick-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background: var(--bg-page);
-      padding: 18px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-light);
-    }
-
-    .quick-actions-header {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-
-    .btn-group-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    button {
-      font-family: inherit;
-      cursor: pointer;
+    .clock-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--bg-subtle);
+      padding: 1px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .theme-btn {
       border: none;
-      transition: var(--transition);
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .theme-btn.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      font-weight: 600;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary-coral {
-      background: var(--coral-main);
-      color: #fff;
-      padding: 13px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 0.92rem;
-      box-shadow: 0 4px 12px rgba(232, 122, 122, 0.25);
-    }
-
-    .btn-primary-coral:hover {
-      background: var(--coral-dark);
-    }
-
-    .btn-secondary-sage {
-      background: var(--sage-main);
-      color: #fff;
-      padding: 13px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 0.92rem;
-      box-shadow: 0 4px 12px rgba(125, 168, 147, 0.25);
-    }
-
-    .btn-secondary-sage:hover {
-      background: #68947f;
-    }
-
-    .btn-outline {
+      border: 1px solid var(--border);
       background: var(--bg-card);
-      color: var(--text-primary);
-      border: 1px solid var(--border-light);
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s;
     }
 
-    .btn-outline:hover {
-      background: var(--bg-subtle);
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
     }
 
-    /* 主体双栏网格 */
-    .main-grid {
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* 顶部看板统计 */
+    .dashboard-bar {
       display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 20px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    /* 主工作区双栏 */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
+    .main-column, .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .card {
-      background: var(--bg-card);
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 22px;
-      box-shadow: var(--shadow-card);
-      border: 1px solid var(--border-light);
-      margin-bottom: 20px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .card-header {
+    .panel-header {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .card-title {
-      font-size: 1.05rem;
+    .panel-title {
+      font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      color: var(--text-main);
     }
 
-    /* 日历样式 */
-    .calendar-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    /* 录入框 */
+    .composer {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .nav-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-      font-size: 1rem;
+    .composer:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    .nav-btn:hover {
-      background: var(--border-light);
+    .composer-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      min-height: 48px;
+      margin-bottom: 10px;
     }
 
-    .current-month-label {
-      font-weight: 700;
-      font-size: 1rem;
-      min-width: 112px;
-      text-align: center;
-    }
-
-    .weekdays-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 600;
+    .composer-input::placeholder {
       color: var(--text-muted);
-      margin-bottom: 8px;
     }
 
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
+    .composer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .composer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-select, .control-input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .control-input {
+      width: 118px;
+    }
+
+    .control-select:focus, .control-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* 筛选栏 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
-    .day-cell {
-      aspect-ratio: 1 / 1.05;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 12px;
+      padding: 4px 11px;
+      border-radius: 99px;
       cursor: pointer;
-      font-size: 0.92rem;
-      font-weight: 500;
-      border: 1.5px solid transparent;
-      transition: var(--transition);
+      transition: all 0.15s;
+    }
+
+    .filter-chip:hover {
+      background: var(--bg-hover);
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .search-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      width: 180px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    /* 日期分组与日志列表 */
+    .date-group {
+      margin-bottom: 18px;
+    }
+
+    .date-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .date-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
       user-select: none;
     }
 
-    .day-cell:hover:not(.other-month) {
-      transform: translateY(-1px);
-      border-color: var(--text-muted);
-    }
-
-    .day-cell.other-month {
-      color: #d0cac4;
-      cursor: default;
-    }
-
-    /* 日历状态高亮 */
-    .day-cell.is-period {
-      background-color: var(--coral-main);
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .day-cell.is-predicted-period {
-      background-color: var(--coral-light);
-      color: var(--coral-dark);
-      border: 1.5px dashed var(--coral-border);
-    }
-
-    .day-cell.is-fertile {
-      background-color: var(--lavender-light);
-      color: var(--lavender-dot);
-    }
-
-    .day-cell.is-ovulation {
-      background-color: var(--lavender-main);
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .day-cell.is-today {
-      box-shadow: inset 0 0 0 2px var(--text-primary);
-    }
-
-    .day-cell.is-period.is-today,
-    .day-cell.is-ovulation.is-today {
-      box-shadow: inset 0 0 0 2px #ffffff, 0 0 0 1.5px var(--text-primary);
-    }
-
-    .day-sub-tag {
-      font-size: 0.62rem;
-      line-height: 1;
-      margin-top: 2px;
-      opacity: 0.92;
-    }
-
-    .note-indicator {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background-color: var(--sage-main);
-      position: absolute;
-      bottom: 5px;
-    }
-
-    .day-cell.is-period .note-indicator,
-    .day-cell.is-ovulation .note-indicator {
-      background-color: #ffffff;
-    }
-
-    /* 日历图例 */
-    .calendar-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-light);
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-    }
-
-    .legend-item {
+    .date-header-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
     }
 
-    .legend-swatch {
-      width: 14px;
-      height: 14px;
-      border-radius: 4px;
+    .date-count {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 500;
     }
 
-    .swatch-period { background: var(--coral-main); }
-    .swatch-pred { background: var(--coral-light); border: 1.5px dashed var(--coral-border); }
-    .swatch-fertile { background: var(--lavender-light); }
-    .swatch-ovulation { background: var(--lavender-main); }
-    .swatch-note {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--sage-main);
-      margin: 0 3px;
-    }
-
-    /* 设置表单与开关 */
-    .setting-row {
+    .log-list {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border-light);
-      gap: 12px;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .setting-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
+    .date-group.collapsed .log-list {
+      display: none;
     }
 
-    .setting-label {
-      font-size: 0.9rem;
-      font-weight: 600;
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      transition: all 0.18s;
+      position: relative;
     }
 
-    .setting-desc {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
+    .log-item:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
     }
 
-    .number-input {
-      width: 76px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border-light);
-      background: var(--bg-page);
-      font-size: 0.92rem;
-      font-weight: 600;
-      text-align: center;
-      color: var(--text-primary);
-    }
-
-    .number-input:disabled {
-      opacity: 0.55;
+    .log-item.done {
+      opacity: 0.72;
       background: var(--bg-subtle);
     }
 
-    /* Switch 开关 */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 44px;
-      height: 24px;
+    .log-item.priority-urgent {
+      border-left: 4px solid var(--danger);
+    }
+
+    .log-item.priority-high {
+      border-left: 4px solid var(--warn);
+    }
+
+    .log-checkbox {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
       flex-shrink: 0;
     }
 
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
+    .log-body {
+      flex: 1;
+      min-width: 0;
     }
 
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: #dcd6d0;
-      transition: .25s;
-      border-radius: 34px;
-    }
-
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 18px;
-      width: 18px;
-      left: 3px;
-      bottom: 3px;
-      background-color: white;
-      transition: .25s;
-      border-radius: 50%;
-    }
-
-    input:checked + .slider {
-      background-color: var(--sage-main);
-    }
-
-    input:checked + .slider:before {
-      transform: translateX(20px);
-    }
-
-    /* 历史记录列表 */
-    .history-list {
+    .log-meta-row {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 310px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
-      padding: 12px 14px;
-      background: var(--bg-page);
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-light);
-      gap: 10px;
+      gap: 6px;
+      margin-bottom: 4px;
     }
 
-    .history-dates {
-      font-size: 0.88rem;
+    .log-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
       font-weight: 600;
     }
 
-    .history-meta {
-      display: flex;
-      gap: 8px;
-      margin-top: 4px;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
+    .log-slot {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
     }
 
-    .tag-chip {
-      background: var(--bg-card);
-      padding: 2px 8px;
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 99px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .priority-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .priority-badge.high {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .priority-badge.urgent {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .log-text {
+      font-size: 14px;
+      color: var(--text-main);
+      word-break: break-word;
+      cursor: text;
+      padding: 2px 4px;
+      margin: 0 -4px;
+      border-radius: 5px;
+    }
+
+    .log-text:hover {
+      background: var(--bg-subtle);
+    }
+
+    .log-item.done .log-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .log-edit-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      border: 1px solid var(--accent);
       border-radius: 6px;
-      border: 1px solid var(--border-light);
+      padding: 4px 8px;
+      outline: none;
     }
 
-    .history-actions {
+    .log-actions {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 4px;
+      opacity: 0.45;
+      transition: opacity 0.15s;
+    }
+
+    .log-item:hover .log-actions {
+      opacity: 1;
     }
 
     .icon-btn {
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-light);
-      font-size: 0.78rem;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 13px;
     }
 
     .icon-btn:hover {
-      color: var(--text-primary);
-      background: var(--bg-subtle);
+      background: var(--bg-hover);
+      color: var(--text-main);
     }
 
-    .icon-btn.danger:hover {
-      color: var(--coral-dark);
-      border-color: var(--coral-border);
-      background: var(--coral-light);
+    .icon-btn.pinned {
+      color: var(--accent);
+      opacity: 1;
     }
 
-    /* 数据备份区 */
-    .backup-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .icon-btn.del:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
     }
 
-    /* 弹窗样式 */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(55, 53, 52, 0.35);
-      backdrop-filter: blur(3px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-
-    .modal-backdrop.active {
+    /* 侧边栏：置顶重点 & 灵感便签 */
+    .pin-list {
       display: flex;
-    }
-
-    .modal-box {
-      background: var(--bg-card);
-      width: 100%;
-      max-width: 440px;
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-modal);
-      animation: modalPop 0.2s ease-out;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .modal-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .close-modal {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      font-size: 1.1rem;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--text-primary);
-    }
-
-    .chip-selector {
-      display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
     }
 
-    .select-chip {
-      padding: 7px 13px;
-      border-radius: 99px;
-      font-size: 0.84rem;
-      background: var(--bg-page);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-light);
-      cursor: pointer;
-      transition: var(--transition);
+    .pin-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .select-chip.active {
-      background: var(--coral-light);
-      color: var(--coral-dark);
-      border-color: var(--coral-main);
-      font-weight: 600;
+    .pin-item.done {
+      text-decoration: line-through;
+      color: var(--text-muted);
     }
 
-    .select-chip.mood.active {
-      background: var(--sage-light);
-      color: #4f7d67;
-      border-color: var(--sage-main);
-    }
-
-    .date-input, .textarea-input {
+    .scratchpad {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-light);
-      background: var(--bg-page);
+      min-height: 150px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
       font-family: inherit;
-      font-size: 0.9rem;
-      color: var(--text-primary);
-    }
-
-    .textarea-input {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-main);
       resize: vertical;
-      min-height: 84px;
-    }
-
-    .date-input:focus, .textarea-input:focus, .number-input:focus {
       outline: none;
-      border-color: var(--coral-main);
-      background: #fff;
     }
 
-    /* Toast 轻提示 */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--text-primary);
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 99px;
-      font-size: 0.86rem;
-      font-weight: 500;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 2000;
+    .scratchpad:focus {
+      border-color: var(--accent);
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .scratchpad-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
     }
 
     .empty-state {
       text-align: center;
-      padding: 24px 12px;
+      padding: 28px 12px;
       color: var(--text-muted);
-      font-size: 0.86rem;
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+    }
+
+    /* 弹窗：日报/周报生成器 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 25, 20, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 640px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .report-preview {
+      width: 100%;
+      min-height: 260px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-main);
+      resize: vertical;
+      outline: none;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .dashboard-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .dashboard-bar {
+        grid-template-columns: 1fr;
+      }
+      .app-container {
+        padding: 12px;
+      }
     }
   </style>
 </head>
 <body>
   <div class="app-container">
-    <!-- 顶部标题栏 -->
-    <header>
+    <!-- 顶部栏 -->
+    <header class="topbar">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-          </svg>
-        </div>
-        <div>
-          <h1>暖心经期助手</h1>
-          <p>纯本地离线记录 · 温柔守护你的生理节律</p>
+        <div class="brand-logo">🌿</div>
+        <div class="brand-info">
+          <h1>青禾工作日志 <span class="brand-badge">护眼工作台</span></h1>
+          <div class="brand-meta">
+            <span id="todayDateText">加载中...</span>
+            <span class="clock-pill" id="liveClock">00:00:00</span>
+          </div>
         </div>
       </div>
-      <div class="privacy-badge">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        数据 100% 仅存本机浏览器
+
+      <div class="topbar-actions">
+        <div class="theme-switcher" title="切换护眼主题">
+          <button class="theme-btn active" data-theme-val="forest">🌿 护眼绿</button>
+          <button class="theme-btn" data-theme-val="light">☀️ 浅灰白</button>
+          <button class="theme-btn" data-theme-val="dark">🌲 暗夜森</button>
+        </div>
+        <button class="btn btn-primary" id="openReportBtn">📋 生成日报/周报</button>
+        <button class="btn" id="exportMdBtn" title="导出为 Markdown 文件">⬇️ 导出 MD</button>
+        <button class="btn" id="backupJsonBtn" title="备份 JSON 数据">💾 备份</button>
+        <button class="btn" id="importJsonBtn" title="恢复 JSON 备份">📂 恢复</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" />
       </div>
     </header>
 
-    <!-- 1. 顶部状态看板与快捷打卡 -->
-    <section class="hero-card">
-      <div class="status-main">
-        <div id="phaseBadge" class="phase-pill empty">正在加载状态...</div>
-        <div>
-          <div id="countdownLabel" class="countdown-title">下次预计经期</div>
-          <div id="countdownValue" class="countdown-number">--</div>
-        </div>
-        <div class="care-tip">
-          <span style="font-size: 1.1rem; line-height: 1.2;">🌿</span>
-          <div id="careTipText">记录你的第一条经期日期，即可开启智能周期预测与贴心阶段提醒。</div>
-        </div>
+    <!-- 今日概览看板 -->
+    <section class="dashboard-bar">
+      <div class="stat-card">
+        <div class="stat-top"><span>今日日志总数</span><span>📝</span></div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub" id="statAllTime">累计历史 0 条记录</div>
       </div>
-
-      <!-- 2. 快捷打卡与补录面板 -->
-      <div class="quick-actions">
-        <div class="quick-actions-header">
-          <span>快捷打卡（今日：<strong id="todayStrLabel">--</strong>）</span>
-          <button type="button" class="icon-btn" id="openManualPeriodBtn">+ 补录/修改周期</button>
+      <div class="stat-card">
+        <div class="stat-top"><span>进行中 / 待办</span><span>⏳</span></div>
+        <div class="stat-value" id="statPending">0</div>
+        <div class="stat-sub">点击左侧复选框标记完成</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span>重要 / 紧急事项</span><span>🔥</span></div>
+        <div class="stat-value" id="statPriority">0</div>
+        <div class="stat-sub">今日未完成的高优任务</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><span>今日完成率</span><span id="statRateText">0%</span></div>
+        <div class="stat-value" id="statDone">0 <span style="font-size:13px;font-weight:500;color:var(--text-muted)">项已完成</span></div>
+        <div class="progress-track">
+          <div class="progress-fill" id="statProgressFill" style="width: 0%"></div>
         </div>
-        <div class="btn-group-row">
-          <button type="button" class="btn-primary-coral" id="periodStartBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="16"></line>
-              <line x1="8" y1="12" x2="16" y2="12"></line>
-            </svg>
-            大姨妈来了
-          </button>
-          <button type="button" class="btn-secondary-sage" id="periodEndBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            大姨妈走了
-          </button>
-        </div>
-        <button type="button" class="btn-outline" id="openTodayMemoBtn" style="width: 100%;">
-          📝 记录今日流量 / 痛经 / 心情备忘
-        </button>
       </div>
     </section>
 
-    <!-- 主体双栏区域 -->
-    <div class="main-grid">
-      <!-- 左侧：3. 可视化生理周期日历 -->
-      <div>
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <span>📅 生理周期日历</span>
+    <!-- 双栏主工作区 -->
+    <main class="workspace">
+      <!-- 左侧：快速录入 + 时间轴日志流 -->
+      <div class="main-column">
+        <section class="panel">
+          <div class="composer">
+            <textarea
+              id="logInput"
+              class="composer-input"
+              placeholder="记录此刻的工作进展、会议纪要或待办事项...（按 Enter 直接保存，Shift + Enter 换行）"
+            ></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-controls">
+                <select id="tagSelect" class="control-select" title="选择分类标签">
+                  <option value="日常办公">🏷️ 日常办公</option>
+                  <option value="专项推进">🚀 专项推进</option>
+                  <option value="会议沟通">💬 会议沟通</option>
+                  <option value="材料撰写">📄 材料撰写</option>
+                  <option value="待办跟进">📌 待办跟进</option>
+                  <option value="复盘总结">💡 复盘总结</option>
+                </select>
+
+                <select id="prioritySelect" class="control-select" title="设置重要程度">
+                  <option value="normal">⚪ 普通优先级</option>
+                  <option value="high">🔥 重要事项</option>
+                  <option value="urgent">⚡ 紧急处理</option>
+                </select>
+
+                <input
+                  type="text"
+                  id="slotInput"
+                  class="control-input"
+                  placeholder="时段如 14:00-15:30"
+                  title="可选：填写计划或耗时时段"
+                />
+              </div>
+
+              <button class="btn btn-primary" id="addLogBtn">➕ 记录日志</button>
             </div>
-            <div class="calendar-nav">
-              <button type="button" class="nav-btn" id="prevMonthBtn" title="上个月">‹</button>
-              <div class="current-month-label" id="calendarMonthTitle">2026年11月</div>
-              <button type="button" class="nav-btn" id="nextMonthBtn" title="下个月">›</button>
-              <button type="button" class="btn-outline" id="jumpTodayBtn" style="padding: 6px 10px; font-size: 0.78rem;">今天</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="filter-bar">
+            <div class="filter-tabs" id="filterTabs">
+              <button class="filter-chip active" data-filter="all">全部</button>
+              <button class="filter-chip" data-filter="pending">进行中</button>
+              <button class="filter-chip" data-filter="done">已完成</button>
+              <button class="filter-chip" data-filter="high">🔥 重要/紧急</button>
+              <button class="filter-chip" data-filter="日常办公">日常办公</button>
+              <button class="filter-chip" data-filter="专项推进">专项推进</button>
+              <button class="filter-chip" data-filter="会议沟通">会议沟通</button>
+              <button class="filter-chip" data-filter="材料撰写">材料撰写</button>
+              <button class="filter-chip" data-filter="待办跟进">待办跟进</button>
             </div>
+            <input type="search" id="searchInput" class="search-box" placeholder="🔍 搜索日志关键词..." />
           </div>
 
-          <div class="weekdays-grid">
-            <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-          </div>
-          <div class="days-grid" id="calendarDaysGrid"></div>
-
-          <div class="calendar-legend">
-            <div class="legend-item"><span class="legend-swatch swatch-period"></span>已记录经期</div>
-            <div class="legend-item"><span class="legend-swatch swatch-pred"></span>预测经期</div>
-            <div class="legend-item"><span class="legend-swatch swatch-ovulation"></span>预测排卵日</div>
-            <div class="legend-item"><span class="legend-swatch swatch-fertile"></span>易孕期</div>
-            <div class="legend-item"><span class="swatch-note"></span>有备忘笔记</div>
-          </div>
-        </div>
+          <div id="timelineContainer"></div>
+        </section>
       </div>
 
-      <!-- 右侧：4. 周期设置、历史记录与数据备份 -->
-      <div>
-        <!-- 智能周期设置 -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">⚙️ 周期参数与智能统计</div>
+      <!-- 右侧：置顶重点盯办 & 随手灵感便签 -->
+      <aside class="side-column">
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📌 重点置顶盯办</div>
+            <span style="font-size:12px;color:var(--text-muted)" id="pinCount">0 项</span>
           </div>
+          <div id="pinnedContainer" class="pin-list"></div>
+        </section>
 
-          <div class="setting-row">
-            <div>
-              <div class="setting-label">根据历史记录自动计算平均值</div>
-              <div class="setting-desc" id="autoCalcHint">开启后将自动分析历次真实经期数据</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="autoCalcToggle" />
-              <span class="slider"></span>
-            </label>
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🍃 随手灵感便签</div>
+            <button class="icon-btn" id="clearScratchBtn" title="清空便签">清空</button>
           </div>
-
-          <div class="setting-row">
-            <div>
-              <div class="setting-label">平均周期长度（天）</div>
-              <div class="setting-desc">两次经期开始日之间的间隔（常见 21-35 天）</div>
-            </div>
-            <input type="number" id="cycleLengthInput" class="number-input" min="18" max="60" value="28" />
+          <textarea
+            id="scratchpad"
+            class="scratchpad"
+            placeholder="这里可以临时粘贴电话号码、会议草稿、零碎灵感或待整理清单，自动实时保存在本地，不占正式日志时间轴..."
+          ></textarea>
+          <div class="scratchpad-hint">
+            <span>本地自动保存</span>
+            <span id="scratchStatus">已就绪</span>
           </div>
-
-          <div class="setting-row">
-            <div>
-              <div class="setting-label">平均经期持续（天）</div>
-              <div class="setting-desc">每次月经持续的总天数（常见 3-7 天）</div>
-            </div>
-            <input type="number" id="periodLengthInput" class="number-input" min="2" max="15" value="5" />
-          </div>
-        </div>
-
-        <!-- 历史周期列表 -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">📖 历史经期记录</div>
-            <span style="font-size: 0.78rem; color: var(--text-muted);" id="historyCountText">共 0 条</span>
-          </div>
-          <div class="history-list" id="historyListContainer"></div>
-        </div>
-
-        <!-- 5. 本地数据安全备份 -->
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">💾 数据备份与迁移</div>
-          </div>
-          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
-            所有记录均离线存储于当前浏览器。更换设备或清理缓存前，建议导出 JSON 文件妥善保存。
-          </p>
-          <div class="backup-grid">
-            <button type="button" class="btn-outline" id="exportJsonBtn">⬇️ 导出 JSON 备份</button>
-            <button type="button" class="btn-outline" id="importJsonBtn">⬆️ 导入恢复数据</button>
-            <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" />
-          </div>
-        </div>
-      </div>
-    </div>
+        </section>
+      </aside>
+    </main>
   </div>
 
-  <!-- 弹窗 A：每日备忘录记录（点击日历任意一天弹出） -->
-  <div class="modal-backdrop" id="dailyMemoModal">
-    <div class="modal-box">
+  <!-- 日报/周报生成弹窗 -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal">
       <div class="modal-header">
-        <div class="modal-title" id="memoModalDateTitle">2026-11-30 身体与心情备忘</div>
-        <button type="button" class="close-modal" data-close="dailyMemoModal">✕</button>
+        <div class="panel-title">📋 智能工作汇报生成器</div>
+        <button class="icon-btn" id="closeReportBtn" style="font-size:18px;">✕</button>
       </div>
-
-      <!-- 快捷设置当天为经期开始/结束 -->
-      <div class="form-group" style="background: var(--bg-page); padding: 12px; border-radius: 12px; border: 1px solid var(--border-light);">
-        <div class="form-label" style="margin-bottom: 6px; font-size: 0.8rem; color: var(--text-secondary);">经期起止快捷标记</div>
-        <div class="btn-group-row">
-          <button type="button" class="btn-outline" id="modalSetStartBtn" style="font-size: 0.8rem; padding: 7px 10px;">🩸 设为经期开始日</button>
-          <button type="button" class="btn-outline" id="modalSetEndBtn" style="font-size: 0.8rem; padding: 7px 10px;">🌿 设为经期结束日</button>
-        </div>
+      <div class="modal-controls">
+        <select id="reportRange" class="control-select">
+          <option value="today">📅 今日工作日报</option>
+          <option value="week">🗓️ 本周工作周报（近7天）</option>
+        </select>
+        <select id="reportFormat" class="control-select">
+          <option value="markdown">Markdown 格式（适合飞书/企微/钉钉）</option>
+          <option value="plain">纯文本格式（适合微信/邮件正文）</option>
+        </select>
+        <button class="btn" id="refreshReportBtn">🔄 重新生成</button>
       </div>
-
-      <div class="form-group">
-        <label class="form-label">经血流量</label>
-        <div class="chip-selector" id="flowSelector">
-          <div class="select-chip" data-val="">未记录</div>
-          <div class="select-chip" data-val="少">💧 较少</div>
-          <div class="select-chip" data-val="中">💧💧 适中</div>
-          <div class="select-chip" data-val="多">💧💧💧 较多</div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">痛经 / 身体不适程度</label>
-        <div class="chip-selector" id="painSelector">
-          <div class="select-chip" data-val="">未记录</div>
-          <div class="select-chip" data-val="无">✨ 无痛感</div>
-          <div class="select-chip" data-val="轻">🌱 轻微</div>
-          <div class="select-chip" data-val="中">🍂 中度</div>
-          <div class="select-chip" data-val="重">🔥 较重</div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">今日心情状态</label>
-        <div class="chip-selector" id="moodSelector">
-          <div class="select-chip mood" data-val="开心">😊 开心</div>
-          <div class="select-chip mood" data-val="平静">😌 平静</div>
-          <div class="select-chip mood" data-val="疲惫">🥱 疲惫</div>
-          <div class="select-chip mood" data-val="易怒">😤 易怒</div>
-          <div class="select-chip mood" data-val="低落">🥺 低落</div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="memoNoteInput">自定义文字备忘笔记</label>
-        <textarea id="memoNoteInput" class="textarea-input" placeholder="记录今天的身体感受、饮食、睡眠或提醒事项..."></textarea>
-      </div>
-
-      <div style="display: flex; gap: 10px; justify-content: flex-end;">
-        <button type="button" class="btn-outline" id="clearDayMemoBtn" style="color: var(--coral-dark);">清空当日备忘</button>
-        <button type="button" class="btn-primary-coral" id="saveDayMemoBtn">保存备忘</button>
+      <textarea id="reportOutput" class="report-preview" readonly></textarea>
+      <div class="modal-footer">
+        <button class="btn" id="closeReportBtn2">关闭</button>
+        <button class="btn btn-primary" id="copyReportBtn">📋 一键复制汇报内容</button>
       </div>
     </div>
   </div>
 
-  <!-- 弹窗 B：手动补录 / 编辑经期记录 -->
-  <div class="modal-backdrop" id="periodEditModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title" id="periodModalTitle">补录 / 修改经期记录</div>
-        <button type="button" class="close-modal" data-close="periodEditModal">✕</button>
-      </div>
-
-      <input type="hidden" id="editingPeriodId" />
-
-      <div class="form-group">
-        <label class="form-label" for="periodStartInput">经期开始日期</label>
-        <input type="date" id="periodStartInput" class="date-input" />
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="periodEndInput">经期结束日期（若仍在进行中可留空）</label>
-        <input type="date" id="periodEndInput" class="date-input" />
-      </div>
-
-      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
-        <button type="button" class="btn-outline" data-close="periodEditModal">取消</button>
-        <button type="button" class="btn-primary-coral" id="savePeriodRecordBtn">保存周期记录</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 轻提示 Toast -->
-  <div class="toast" id="toastMsg"></div>
+  <div class="toast" id="toast">操作成功</div>
 
   <script>
-    /**
-     * ==========================================================================
-     * 暖心经期助手 - 纯本地离线数据管理与周期预测引擎
-     * ==========================================================================
-     */
-    const STORAGE_KEY = 'warm_period_tracker_v1';
+    (function () {
+      const STORAGE_KEY = 'qinghe_work_logs_v2';
+      const SCRATCH_KEY = 'qinghe_scratchpad_v2';
+      const THEME_KEY = 'qinghe_theme_v2';
+      const TAGS = ['日常办公', '专项推进', '会议沟通', '材料撰写', '待办跟进', '复盘总结'];
 
-    // 默认应用数据结构
-    const defaultData = {
-      settings: {
-        cycleLength: 28,
-        periodLength: 5,
-        autoCalculate: true
-      },
-      // periods: [{ id: string, startDate: 'YYYY-MM-DD', endDate: 'YYYY-MM-DD' | null }]
-      periods: [],
-      // dailyLogs: { 'YYYY-MM-DD': { flow: '', pain: '', mood: '', note: '' } }
-      dailyLogs: {}
-    };
+      let logs = [];
+      let currentFilter = 'all';
+      let searchQuery = '';
 
-    let appData = loadData();
-    let currentViewDate = new Date(); // 当前日历查看的年月
-    let selectedMemoDate = formatDate(new Date()); // 当前备忘弹窗选中的日期
+      // DOM 引用
+      const logInput = document.getElementById('logInput');
+      const tagSelect = document.getElementById('tagSelect');
+      const prioritySelect = document.getElementById('prioritySelect');
+      const slotInput = document.getElementById('slotInput');
+      const addLogBtn = document.getElementById('addLogBtn');
+      const timelineContainer = document.getElementById('timelineContainer');
+      const pinnedContainer = document.getElementById('pinnedContainer');
+      const scratchpad = document.getElementById('scratchpad');
+      const scratchStatus = document.getElementById('scratchStatus');
+      const searchInput = document.getElementById('searchInput');
+      const filterTabs = document.getElementById('filterTabs');
 
-    // --------------------------------------------------------------------------
-    // 日期工具函数（严格使用本地时区 YYYY-MM-DD，避免 UTC 偏移导致日期错乱）
-    // --------------------------------------------------------------------------
-    function formatDate(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function parseDate(dateStr) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function addDays(dateStr, days) {
-      const d = parseDate(dateStr);
-      d.setDate(d.getDate() + days);
-      return formatDate(d);
-    }
-
-    function diffDays(startStr, endStr) {
-      const d1 = parseDate(startStr);
-      const d2 = parseDate(endStr);
-      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
-    }
-
-    function getTodayStr() {
-      return formatDate(new Date());
-    }
-
-    // --------------------------------------------------------------------------
-    // LocalStorage 持久化与智能平均统计
-    // --------------------------------------------------------------------------
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(defaultData));
-        const parsed = JSON.parse(raw);
-        return {
-          settings: { ...defaultData.settings, ...(parsed.settings || {}) },
-          periods: Array.isArray(parsed.periods) ? parsed.periods : [],
-          dailyLogs: parsed.dailyLogs || {}
-        };
-      } catch (e) {
-        console.error('读取本地数据失败:', e);
-        return JSON.parse(JSON.stringify(defaultData));
-      }
-    }
-
-    function saveData() {
-      // 按开始日期倒序排列经期记录
-      appData.periods.sort((a, b) => b.startDate.localeCompare(a.startDate));
-      recalculateAveragesIfNeeded();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      renderAll();
-    }
-
-    function recalculateAveragesIfNeeded() {
-      if (!appData.settings.autoCalculate) return;
-      const sortedAsc = [...appData.periods].sort((a, b) => a.startDate.localeCompare(b.startDate));
-
-      // 计算平均经期持续天数（基于已结束的周期）
-      const completedPeriods = sortedAsc.filter(p => p.endDate && p.endDate >= p.startDate);
-      if (completedPeriods.length > 0) {
-        const totalPeriodDays = completedPeriods.reduce((sum, p) => sum + (diffDays(p.startDate, p.endDate) + 1), 0);
-        const avgP = Math.round(totalPeriodDays / completedPeriods.length);
-        if (avgP >= 2 && avgP <= 15) {
-          appData.settings.periodLength = avgP;
-        }
+      // 工具函数：日期格式化
+      function getTodayStr(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
       }
 
-      // 计算平均周期长度（至少需要2次经期开始记录，且过滤掉异常超长间隔 > 60天）
-      if (sortedAsc.length >= 2) {
-        const validCycles = [];
-        for (let i = 1; i < sortedAsc.length; i++) {
-          const gap = diffDays(sortedAsc[i - 1].startDate, sortedAsc[i].startDate);
-          if (gap >= 18 && gap <= 60) {
-            validCycles.push(gap);
-          }
-        }
-        if (validCycles.length > 0) {
-          const avgC = Math.round(validCycles.reduce((a, b) => a + b, 0) / validCycles.length);
-          appData.settings.cycleLength = avgC;
-        }
+      function getNowTimeStr(dateObj = new Date()) {
+        const hh = String(dateObj.getHours()).padStart(2, '0');
+        const mm = String(dateObj.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
       }
-    }
 
-    // --------------------------------------------------------------------------
-    // 生理周期核心推算逻辑（已记录经期、预测经期、排卵日、易孕期、当前阶段）
-    // --------------------------------------------------------------------------
-    function getCycleAnalysis() {
-      const today = getTodayStr();
-      const { cycleLength, periodLength } = appData.settings;
-      const periods = [...appData.periods].sort((a, b) => b.startDate.localeCompare(a.startDate));
+      function formatFriendlyDate(dateStr) {
+        const today = getTodayStr();
+        const yesterdayDate = new Date();
+        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+        const yesterday = getTodayStr(yesterdayDate);
 
-      const recordedPeriodDays = new Set();
-      const predictedPeriodDays = new Set();
-      const fertileDays = new Set();
-      const ovulationDays = new Set();
+        const parts = dateStr.split('-');
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const wd = weekDays[dt.getDay()];
 
-      // 1. 标注所有历史已记录的经期天数
-      periods.forEach(p => {
-        // 如果没有结束日期：若开始日期在今天或过去，持续到今天（或最多预测持续天数）；若在未来，按默认持续天数
-        let effectiveEnd = p.endDate;
-        if (!effectiveEnd) {
-          const daysSinceStart = diffDays(p.startDate, today);
-          if (daysSinceStart >= 0 && daysSinceStart < periodLength + 3) {
-            effectiveEnd = today;
+        if (dateStr === today) return `今天 · ${dateStr} (${wd})`;
+        if (dateStr === yesterday) return `昨天 · ${dateStr} (${wd})`;
+        return `${dateStr} (${wd})`;
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+
+      // 初始化示例数据（仅首次打开无数据时）
+      function loadData() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            logs = JSON.parse(saved);
           } else {
-            effectiveEnd = addDays(p.startDate, periodLength - 1);
+            const today = getTodayStr();
+            logs = [
+              {
+                id: Date.now() + 1,
+                date: today,
+                time: '09:00',
+                slot: '09:00-09:30',
+                tag: '日常办公',
+                priority: 'normal',
+                text: '梳理今日核心工作清单，确认各部门反馈时间节点',
+                done: true,
+                pinned: false
+              },
+              {
+                id: Date.now() + 2,
+                date: today,
+                time: '10:15',
+                slot: '10:00-11:30',
+                tag: '材料撰写',
+                priority: 'high',
+                text: '撰写阶段性工作总结与下一步推进方案初稿（点击正文可直接修改）',
+                done: false,
+                pinned: true
+              },
+              {
+                id: Date.now() + 3,
+                date: today,
+                time: '14:30',
+                slot: '',
+                tag: '会议沟通',
+                priority: 'urgent',
+                text: '跟进重点协调事项并核对最新数据明细',
+                done: false,
+                pinned: true
+              }
+            ];
+            saveLogs();
           }
+        } catch (e) {
+          logs = [];
         }
-        const span = Math.max(0, diffDays(p.startDate, effectiveEnd));
-        for (let i = 0; i <= span; i++) {
-          recordedPeriodDays.add(addDays(p.startDate, i));
+
+        scratchpad.value = localStorage.getItem(SCRATCH_KEY) || '';
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'forest';
+        applyTheme(savedTheme);
+      }
+
+      function saveLogs() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      }
+
+      // 主题切换
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem(THEME_KEY, theme);
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeVal === theme);
+        });
+      }
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.themeVal));
+      });
+
+      // 顶部实时时钟
+      function updateClock() {
+        const now = new Date();
+        const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        const startOfYear = new Date(now.getFullYear(), 0, 1);
+        const pastDays = Math.floor((now - startOfYear) / 86400000);
+        const weekNum = Math.ceil((pastDays + startOfYear.getDay() + 1) / 7);
+
+        document.getElementById('todayDateText').textContent =
+          `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${weekDays[now.getDay()]} · 第${weekNum}周`;
+
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('liveClock').textContent = `${hh}:${mm}:${ss}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // 添加日志
+      function addLog() {
+        const text = logInput.value.trim();
+        if (!text) {
+          logInput.focus();
+          return;
+        }
+        const now = new Date();
+        const newItem = {
+          id: Date.now(),
+          date: getTodayStr(now),
+          time: getNowTimeStr(now),
+          slot: slotInput.value.trim(),
+          tag: tagSelect.value,
+          priority: prioritySelect.value,
+          text,
+          done: false,
+          pinned: prioritySelect.value === 'urgent'
+        };
+        logs.unshift(newItem);
+        saveLogs();
+        logInput.value = '';
+        slotInput.value = '';
+        prioritySelect.value = 'normal';
+        renderAll();
+        showToast('已记录到今日日志');
+      }
+
+      addLogBtn.addEventListener('click', addLog);
+      logInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          addLog();
         }
       });
 
-      if (periods.length === 0) {
-        return {
-          hasData: false,
-          recordedPeriodDays,
-          predictedPeriodDays,
-          fertileDays,
-          ovulationDays
-        };
+      // 筛选与搜索
+      filterTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-chip');
+        if (!btn) return;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderTimeline();
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        renderTimeline();
+      });
+
+      // 更新统计看板
+      function renderStats() {
+        const today = getTodayStr();
+        const todayLogs = logs.filter(item => item.date === today);
+        const total = todayLogs.length;
+        const done = todayLogs.filter(item => item.done).length;
+        const pending = total - done;
+        const highPriority = todayLogs.filter(item => !item.done && (item.priority === 'high' || item.priority === 'urgent')).length;
+        const rate = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statAllTime').textContent = `累计历史 ${logs.length} 条记录`;
+        document.getElementById('statPending').textContent = pending;
+        document.getElementById('statPriority').textContent = highPriority;
+        document.getElementById('statDone').innerHTML = `${done} <span style="font-size:13px;font-weight:500;color:var(--text-muted)">项已完成</span>`;
+        document.getElementById('statRateText').textContent = `${rate}%`;
+        document.getElementById('statProgressFill').style.width = `${rate}%`;
       }
 
-      // 2. 基于最近一次经期开始日，推算未来 3 个周期的经期与排卵/易孕期
-      const latestPeriod = periods[0];
-      let baseStart = latestPeriod.startDate;
-
-      // 如果最近一次经期已经推迟超过预计下次开始日，动态顺延基准预测
-      let nextPeriodStart = addDays(baseStart, cycleLength);
-      const isDelayed = !recordedPeriodDays.has(today) && today > nextPeriodStart;
-
-      // 生成未来3个周期的预测
-      let anchorStart = isDelayed ? today : nextPeriodStart;
-      for (let cycleIdx = 0; cycleIdx < 3; cycleIdx++) {
-        const predStart = addDays(anchorStart, cycleIdx * cycleLength);
-        // 预测经期
-        for (let d = 0; d < periodLength; d++) {
-          const dayStr = addDays(predStart, d);
-          if (!recordedPeriodDays.has(dayStr)) {
-            predictedPeriodDays.add(dayStr);
-          }
+      // 渲染右侧置顶栏
+      function renderPinned() {
+        const pinned = logs.filter(item => item.pinned);
+        document.getElementById('pinCount').textContent = `${pinned.length} 项`;
+        if (pinned.length === 0) {
+          pinnedContainer.innerHTML = `<div class="empty-state">暂无置顶事项<br/>点击日志右侧 📌 图钉可固定重要工作</div>`;
+          return;
         }
-        // 排卵日通常在下次经期前 14 天
-        const ovuDay = addDays(predStart, -14);
-        if (!recordedPeriodDays.has(ovuDay)) {
-          ovulationDays.add(ovuDay);
-        }
-        // 易孕期：排卵日前 5 天至后 4 天
-        for (let f = -5; f <= 4; f++) {
-          const fDay = addDays(ovuDay, f);
-          if (!recordedPeriodDays.has(fDay) && fDay !== ovuDay) {
-            fertileDays.add(fDay);
-          }
-        }
-      }
-
-      // 3. 判断「今日」所处的具体生理阶段与贴心提示
-      let phaseKey = 'follicular';
-      let phaseName = '卵泡期';
-      let countdownLabel = '距离下次预计经期';
-      let countdownHtml = '';
-      let careTip = '';
-
-      if (recordedPeriodDays.has(today)) {
-        const dayNum = diffDays(latestPeriod.startDate, today) + 1;
-        phaseKey = 'period';
-        phaseName = `月经期 · 第 ${dayNum} 天`;
-        countdownLabel = '预计经期还剩';
-        const remain = Math.max(0, periodLength - dayNum);
-        countdownHtml = remain > 0 ? `${remain}<span>天</span>` : `即将结束<span>(第${dayNum}天)</span>`;
-        careTip = '经期注意腹部保暖，多喝温水，避免生冷辛辣与剧烈运动，允许自己多休息一会儿。';
-      } else if (isDelayed) {
-        const delayedDays = diffDays(nextPeriodStart, today);
-        phaseKey = 'luteal';
-        phaseName = '黄体期 · 经期已推迟';
-        countdownLabel = '预计经期已推迟';
-        countdownHtml = `${delayedDays}<span>天</span>`;
-        careTip = '作息熬夜、情绪压力或饮食变化都可能导致经期小幅波动。保持放松，若姨妈来了记得点击打卡哦。';
-      } else {
-        const daysUntilNext = diffDays(today, nextPeriodStart);
-        countdownLabel = '距离下次预计经期';
-        countdownHtml = daysUntilNext === 0 ? `就是今天<span>(预计)</span>` : `${daysUntilNext}<span>天</span>`;
-
-        if (ovulationDays.has(today)) {
-          phaseKey = 'ovulation';
-          phaseName = '排卵日 · 易孕高峰';
-          careTip = '今天是预测排卵日，体内雌激素达到高峰，可能伴随轻微透明拉丝分泌物或小腹微胀，注意个人卫生。';
-        } else if (fertileDays.has(today)) {
-          phaseKey = 'ovulation';
-          phaseName = '排卵期 / 易孕期';
-          careTip = '当前处于易孕窗口期，精力与新陈代谢较为旺盛，非常适合进行适度有氧运动与高效工作。';
-        } else if (daysUntilNext <= 13) {
-          phaseKey = 'luteal';
-          phaseName = '黄体期（经前期）';
-          careTip = '黄体期孕激素升高，可能出现轻微水肿、食欲增加或情绪波动。少盐清淡饮食，早点睡能缓解经前不适。';
-        } else {
-          phaseKey = 'follicular';
-          phaseName = '卵泡期 · 黄金恢复期';
-          careTip = '经期刚过，身体正在恢复元气，气色与专注力逐步提升，适合补充优质蛋白与铁元素。';
-        }
-      }
-
-      return {
-        hasData: true,
-        phaseKey,
-        phaseName,
-        countdownLabel,
-        countdownHtml,
-        careTip,
-        recordedPeriodDays,
-        predictedPeriodDays,
-        fertileDays,
-        ovulationDays
-      };
-    }
-
-    // --------------------------------------------------------------------------
-    // 界面渲染引擎
-    // --------------------------------------------------------------------------
-    function renderAll() {
-      const analysis = getCycleAnalysis();
-      renderDashboard(analysis);
-      renderCalendar(analysis);
-      renderSettings();
-      renderHistoryList();
-    }
-
-    function renderDashboard(analysis) {
-      const today = getTodayStr();
-      document.getElementById('todayStrLabel').textContent = today;
-
-      const phaseBadge = document.getElementById('phaseBadge');
-      const countdownLabel = document.getElementById('countdownLabel');
-      const countdownValue = document.getElementById('countdownValue');
-      const careTipText = document.getElementById('careTipText');
-
-      if (!analysis.hasData) {
-        phaseBadge.className = 'phase-pill empty';
-        phaseBadge.textContent = '✨ 尚未记录经期';
-        countdownLabel.textContent = '智能周期预测';
-        countdownValue.innerHTML = `待开启`;
-        careTipText.textContent = '点击右侧「大姨妈来了」或「补录/修改周期」添加最近一次经期，即可自动推算排卵期与下次经期。';
-        return;
-      }
-
-      phaseBadge.className = `phase-pill ${analysis.phaseKey}`;
-      phaseBadge.textContent = analysis.phaseName;
-      countdownLabel.textContent = analysis.countdownLabel;
-      countdownValue.innerHTML = analysis.countdownHtml;
-      careTipText.textContent = analysis.careTip;
-    }
-
-    function renderCalendar(analysis) {
-      const year = currentViewDate.getFullYear();
-      const month = currentViewDate.getMonth();
-      document.getElementById('calendarMonthTitle').textContent = `${year}年${month + 1}月`;
-
-      const grid = document.getElementById('calendarDaysGrid');
-      grid.innerHTML = '';
-
-      const firstDayOfMonth = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const prevMonthDays = new Date(year, month, 0).getDate();
-      const todayStr = getTodayStr();
-
-      // 填充上月残余格子
-      for (let i = firstDayOfMonth - 1; i >= 0; i--) {
-        const cell = document.createElement('div');
-        cell.className = 'day-cell other-month';
-        cell.textContent = prevMonthDays - i;
-        grid.appendChild(cell);
-      }
-
-      // 填充当月日期
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const cell = document.createElement('div');
-        cell.className = 'day-cell';
-
-        if (dateStr === todayStr) cell.classList.add('is-today');
-
-        let subTag = '';
-        if (analysis.recordedPeriodDays.has(dateStr)) {
-          cell.classList.add('is-period');
-          subTag = '经期';
-        } else if (analysis.predictedPeriodDays.has(dateStr)) {
-          cell.classList.add('is-predicted-period');
-          subTag = '预测';
-        } else if (analysis.ovulationDays.has(dateStr)) {
-          cell.classList.add('is-ovulation');
-          subTag = '排卵';
-        } else if (analysis.fertileDays.has(dateStr)) {
-          cell.classList.add('is-fertile');
-          subTag = '易孕';
-        }
-
-        const numSpan = document.createElement('span');
-        numSpan.textContent = d;
-        cell.appendChild(numSpan);
-
-        if (subTag) {
-          const tagSpan = document.createElement('span');
-          tagSpan.className = 'day-sub-tag';
-          tagSpan.textContent = subTag;
-          cell.appendChild(tagSpan);
-        }
-
-        // 检查当天是否有备忘记录
-        const log = appData.dailyLogs[dateStr];
-        if (log && (log.flow || log.pain || log.mood || (log.note && log.note.trim()))) {
-          const dot = document.createElement('span');
-          dot.className = 'note-indicator';
-          cell.appendChild(dot);
-        }
-
-        cell.addEventListener('click', () => openDailyMemoModal(dateStr));
-        grid.appendChild(cell);
-      }
-    }
-
-    function renderSettings() {
-      const autoToggle = document.getElementById('autoCalcToggle');
-      const cycleInput = document.getElementById('cycleLengthInput');
-      const periodInput = document.getElementById('periodLengthInput');
-
-      autoToggle.checked = appData.settings.autoCalculate;
-      cycleInput.value = appData.settings.cycleLength;
-      periodInput.value = appData.settings.periodLength;
-
-      cycleInput.disabled = appData.settings.autoCalculate;
-      periodInput.disabled = appData.settings.autoCalculate;
-    }
-
-    function renderHistoryList() {
-      const container = document.getElementById('historyListContainer');
-      const countText = document.getElementById('historyCountText');
-      const periods = [...appData.periods].sort((a, b) => b.startDate.localeCompare(a.startDate));
-      countText.textContent = `共 ${periods.length} 条`;
-
-      if (periods.length === 0) {
-        container.innerHTML = `<div class="empty-state">暂无历史经期记录<br/>点击上方「大姨妈来了」即可快速开始记录</div>`;
-        return;
-      }
-
-      container.innerHTML = '';
-      periods.forEach((item, index) => {
-        const div = document.createElement('div');
-        div.className = 'history-item';
-
-        const endLabel = item.endDate ? item.endDate : '进行中';
-        const duration = item.endDate
-          ? `${diffDays(item.startDate, item.endDate) + 1} 天`
-          : `第 ${Math.max(1, diffDays(item.startDate, getTodayStr()) + 1)} 天`;
-
-        // 计算与上一次（更早一条）的周期间隔
-        let cycleGapHtml = '';
-        if (index < periods.length - 1) {
-          const prevPeriod = periods[index + 1];
-          const gap = diffDays(prevPeriod.startDate, item.startDate);
-          cycleGapHtml = `<span class="tag-chip">周期 ${gap} 天</span>`;
-        }
-
-        div.innerHTML = `
-          <div>
-            <div class="history-dates">${item.startDate} 至 ${endLabel}</div>
-            <div class="history-meta">
-              <span class="tag-chip">持续 ${duration}</span>
-              ${cycleGapHtml}
+        pinnedContainer.innerHTML = '';
+        pinned.forEach(item => {
+          const div = document.createElement('div');
+          div.className = `pin-item ${item.done ? 'done' : ''}`;
+          div.innerHTML = `
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;">${item.date} · ${item.tag}</div>
+              <div style="word-break:break-word;">${escapeHtml(item.text)}</div>
             </div>
-          </div>
-          <div class="history-actions">
-            <button type="button" class="icon-btn" data-edit="${item.id}">编辑</button>
-            <button type="button" class="icon-btn danger" data-del="${item.id}">删除</button>
-          </div>
-        `;
-        container.appendChild(div);
-      });
-
-      // 绑定编辑与删除事件
-      container.querySelectorAll('[data-edit]').forEach(btn => {
-        btn.addEventListener('click', () => openPeriodEditModal(btn.dataset.edit));
-      });
-      container.querySelectorAll('[data-del]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.del;
-          appData.periods = appData.periods.filter(p => p.id !== id);
-          saveData();
-          showToast('已删除该条经期记录');
-        });
-      });
-    }
-
-    // --------------------------------------------------------------------------
-    // 快捷打卡交互逻辑
-    // --------------------------------------------------------------------------
-    function markPeriodStart(dateStr) {
-      // 检查是否已有覆盖该日期的记录
-      const existing = appData.periods.find(p => {
-        const end = p.endDate || addDays(p.startDate, appData.settings.periodLength - 1);
-        return dateStr >= p.startDate && dateStr <= end;
-      });
-
-      if (existing) {
-        existing.startDate = dateStr;
-        if (existing.endDate && existing.endDate < dateStr) {
-          existing.endDate = null;
-        }
-        saveData();
-        showToast(`已更新经期开始日为 ${dateStr}`);
-        return;
-      }
-
-      appData.periods.push({
-        id: 'p_' + Date.now(),
-        startDate: dateStr,
-        endDate: null
-      });
-      saveData();
-      showToast(`已记录 ${dateStr} 大姨妈来了 🩸`);
-    }
-
-    function markPeriodEnd(dateStr) {
-      if (appData.periods.length === 0) {
-        // 若无任何记录，自动按默认持续天数反推开始日期并结束
-        const inferredStart = addDays(dateStr, -(appData.settings.periodLength - 1));
-        appData.periods.push({
-          id: 'p_' + Date.now(),
-          startDate: inferredStart,
-          endDate: dateStr
-        });
-        saveData();
-        showToast(`已自动补全并记录 ${dateStr} 经期结束 🌿`);
-        return;
-      }
-
-      // 寻找最近一次在 dateStr 之前或当天开始的周期
-      const sorted = [...appData.periods].sort((a, b) => b.startDate.localeCompare(a.startDate));
-      const target = sorted.find(p => p.startDate <= dateStr);
-
-      if (!target) {
-        showToast('结束日期不能早于经期开始日期哦');
-        return;
-      }
-
-      target.endDate = dateStr;
-      saveData();
-      showToast(`已记录 ${dateStr} 大姨妈走了 🌿`);
-    }
-
-    // --------------------------------------------------------------------------
-    // 弹窗交互：每日备忘录 & 手动周期编辑
-    // --------------------------------------------------------------------------
-    function openDailyMemoModal(dateStr) {
-      selectedMemoDate = dateStr;
-      document.getElementById('memoModalDateTitle').textContent = `📅 ${dateStr} 身体与心情备忘`;
-
-      const log = appData.dailyLogs[dateStr] || { flow: '', pain: '', mood: '', note: '' };
-      setChipGroupValue('flowSelector', log.flow || '');
-      setChipGroupValue('painSelector', log.pain || '');
-      setChipGroupValue('moodSelector', log.mood || '');
-      document.getElementById('memoNoteInput').value = log.note || '';
-
-      document.getElementById('dailyMemoModal').classList.add('active');
-    }
-
-    function setChipGroupValue(containerId, val) {
-      const container = document.getElementById(containerId);
-      container.querySelectorAll('.select-chip').forEach(chip => {
-        chip.classList.toggle('active', chip.dataset.val === val);
-      });
-    }
-
-    function getChipGroupValue(containerId) {
-      const active = document.querySelector(`#${containerId} .select-chip.active`);
-      return active ? active.dataset.val : '';
-    }
-
-    function openPeriodEditModal(periodId = null) {
-      const modal = document.getElementById('periodEditModal');
-      const title = document.getElementById('periodModalTitle');
-      const idInput = document.getElementById('editingPeriodId');
-      const startInput = document.getElementById('periodStartInput');
-      const endInput = document.getElementById('periodEndInput');
-
-      if (periodId) {
-        const record = appData.periods.find(p => p.id === periodId);
-        if (!record) return;
-        title.textContent = '修改经期记录';
-        idInput.value = record.id;
-        startInput.value = record.startDate;
-        endInput.value = record.endDate || '';
-      } else {
-        title.textContent = '手动补录经期';
-        idInput.value = '';
-        startInput.value = getTodayStr();
-        endInput.value = '';
-      }
-
-      modal.classList.add('active');
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toastMsg');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2600);
-    }
-
-    // --------------------------------------------------------------------------
-    // 事件监听绑定
-    // --------------------------------------------------------------------------
-    function initEvents() {
-      // 快捷打卡
-      document.getElementById('periodStartBtn').addEventListener('click', () => markPeriodStart(getTodayStr()));
-      document.getElementById('periodEndBtn').addEventListener('click', () => markPeriodEnd(getTodayStr()));
-      document.getElementById('openTodayMemoBtn').addEventListener('click', () => openDailyMemoModal(getTodayStr()));
-      document.getElementById('openManualPeriodBtn').addEventListener('click', () => openPeriodEditModal(null));
-
-      // 日历月份切换
-      document.getElementById('prevMonthBtn').addEventListener('click', () => {
-        currentViewDate.setMonth(currentViewDate.getMonth() - 1);
-        renderCalendar(getCycleAnalysis());
-      });
-      document.getElementById('nextMonthBtn').addEventListener('click', () => {
-        currentViewDate.setMonth(currentViewDate.getMonth() + 1);
-        renderCalendar(getCycleAnalysis());
-      });
-      document.getElementById('jumpTodayBtn').addEventListener('click', () => {
-        currentViewDate = new Date();
-        renderCalendar(getCycleAnalysis());
-      });
-
-      // 周期设置变化
-      document.getElementById('autoCalcToggle').addEventListener('change', (e) => {
-        appData.settings.autoCalculate = e.target.checked;
-        saveData();
-        showToast(e.target.checked ? '已开启智能平均值统计' : '已切换为手动固定周期设置');
-      });
-
-      document.getElementById('cycleLengthInput').addEventListener('change', (e) => {
-        const val = Math.min(60, Math.max(18, parseInt(e.target.value, 10) || 28));
-        appData.settings.cycleLength = val;
-        saveData();
-      });
-
-      document.getElementById('periodLengthInput').addEventListener('change', (e) => {
-        const val = Math.min(15, Math.max(2, parseInt(e.target.value, 10) || 5));
-        appData.settings.periodLength = val;
-        saveData();
-      });
-
-      // 备忘弹窗标签单选交互
-      ['flowSelector', 'painSelector', 'moodSelector'].forEach(groupId => {
-        document.getElementById(groupId).addEventListener('click', (e) => {
-          const chip = e.target.closest('.select-chip');
-          if (!chip) return;
-          // 心情支持再次点击取消选中
-          if (groupId === 'moodSelector' && chip.classList.contains('active')) {
-            chip.classList.remove('active');
-          } else {
-            setChipGroupValue(groupId, chip.dataset.val);
-          }
-        });
-      });
-
-      // 备忘弹窗内的快捷经期设置
-      document.getElementById('modalSetStartBtn').addEventListener('click', () => {
-        markPeriodStart(selectedMemoDate);
-      });
-      document.getElementById('modalSetEndBtn').addEventListener('click', () => {
-        markPeriodEnd(selectedMemoDate);
-      });
-
-      // 保存每日备忘
-      document.getElementById('saveDayMemoBtn').addEventListener('click', () => {
-        const flow = getChipGroupValue('flowSelector');
-        const pain = getChipGroupValue('painSelector');
-        const mood = getChipGroupValue('moodSelector');
-        const note = document.getElementById('memoNoteInput').value.trim();
-
-        if (!flow && !pain && !mood && !note) {
-          delete appData.dailyLogs[selectedMemoDate];
-        } else {
-          appData.dailyLogs[selectedMemoDate] = { flow, pain, mood, note };
-        }
-        saveData();
-        document.getElementById('dailyMemoModal').classList.remove('active');
-        showToast(`已保存 ${selectedMemoDate} 的备忘记录`);
-      });
-
-      // 清空当日备忘
-      document.getElementById('clearDayMemoBtn').addEventListener('click', () => {
-        delete appData.dailyLogs[selectedMemoDate];
-        saveData();
-        document.getElementById('dailyMemoModal').classList.remove('active');
-        showToast(`已清空 ${selectedMemoDate} 的备忘`);
-      });
-
-      // 保存补录/编辑经期
-      document.getElementById('savePeriodRecordBtn').addEventListener('click', () => {
-        const id = document.getElementById('editingPeriodId').value;
-        const startDate = document.getElementById('periodStartInput').value;
-        const endDate = document.getElementById('periodEndInput').value || null;
-
-        if (!startDate) {
-          showToast('请选择经期开始日期');
-          return;
-        }
-        if (endDate && endDate < startDate) {
-          showToast('结束日期不能早于开始日期');
-          return;
-        }
-
-        if (id) {
-          const target = appData.periods.find(p => p.id === id);
-          if (target) {
-            target.startDate = startDate;
-            target.endDate = endDate;
-          }
-        } else {
-          appData.periods.push({
-            id: 'p_' + Date.now(),
-            startDate,
-            endDate
+            <button class="icon-btn pinned" title="取消置顶">📌</button>
+          `;
+          div.querySelector('button').addEventListener('click', () => {
+            item.pinned = false;
+            saveLogs();
+            renderAll();
           });
+          pinnedContainer.appendChild(div);
+        });
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // 渲染左侧时间轴
+      function renderTimeline() {
+        const filtered = logs.filter(item => {
+          if (currentFilter === 'pending' && item.done) return false;
+          if (currentFilter === 'done' && !item.done) return false;
+          if (currentFilter === 'high' && item.priority === 'normal') return false;
+          if (!['all', 'pending', 'done', 'high'].includes(currentFilter) && item.tag !== currentFilter) return false;
+          if (searchQuery && !item.text.toLowerCase().includes(searchQuery) && !item.tag.toLowerCase().includes(searchQuery)) {
+            return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          timelineContainer.innerHTML = `<div class="empty-state">没有找到匹配的日志记录，试试切换筛选条件或记录一条新工作吧 🌿</div>`;
+          return;
         }
 
-        saveData();
-        document.getElementById('periodEditModal').classList.remove('active');
-        showToast('周期记录已保存');
-      });
-
-      // 统一关闭弹窗按钮与背景点击关闭
-      document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById(btn.dataset.close).classList.remove('active');
+        // 按日期分组
+        const groups = {};
+        filtered.forEach(item => {
+          if (!groups[item.date]) groups[item.date] = [];
+          groups[item.date].push(item);
         });
-      });
 
-      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) backdrop.classList.remove('active');
+        const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+        timelineContainer.innerHTML = '';
+
+        sortedDates.forEach(dateStr => {
+          const items = groups[dateStr];
+          const doneCount = items.filter(i => i.done).length;
+
+          const groupEl = document.createElement('div');
+          groupEl.className = 'date-group';
+
+          const headerEl = document.createElement('div');
+          headerEl.className = 'date-header';
+          headerEl.innerHTML = `
+            <div class="date-header-left">
+              <span class="collapse-arrow">▼</span>
+              <span>${formatFriendlyDate(dateStr)}</span>
+            </div>
+            <span class="date-count">完成 ${doneCount}/${items.length}</span>
+          `;
+          headerEl.addEventListener('click', () => {
+            groupEl.classList.toggle('collapsed');
+            headerEl.querySelector('.collapse-arrow').textContent =
+              groupEl.classList.contains('collapsed') ? '▶' : '▼';
+          });
+
+          const listEl = document.createElement('div');
+          listEl.className = 'log-list';
+
+          items.forEach(item => {
+            const row = document.createElement('div');
+            row.className = `log-item ${item.done ? 'done' : ''} priority-${item.priority}`;
+
+            const priorityHtml =
+              item.priority === 'urgent'
+                ? `<span class="priority-badge urgent" title="点击切换优先级">⚡ 紧急</span>`
+                : item.priority === 'high'
+                ? `<span class="priority-badge high" title="点击切换优先级">🔥 重要</span>`
+                : '';
+
+            const slotHtml = item.slot ? `<span class="log-slot">🕒 ${escapeHtml(item.slot)}</span>` : '';
+
+            row.innerHTML = `
+              <input type="checkbox" class="log-checkbox" ${item.done ? 'checked' : ''} />
+              <div class="log-body">
+                <div class="log-meta-row">
+                  <span class="log-time">${item.time}</span>
+                  ${slotHtml}
+                  <span class="tag-pill" title="点击快速切换标签">${escapeHtml(item.tag)}</span>
+                  ${priorityHtml}
+                </div>
+                <div class="log-text" title="点击可直接编辑内容">${escapeHtml(item.text)}</div>
+              </div>
+              <div class="log-actions">
+                <button class="icon-btn ${item.pinned ? 'pinned' : ''}" data-act="pin" title="置顶/取消置顶">📌</button>
+                <button class="icon-btn" data-act="prio" title="切换重要/紧急状态">🔥</button>
+                <button class="icon-btn del" data-act="del" title="删除此条">🗑️</button>
+              </div>
+            `;
+
+            // 勾选完成
+            row.querySelector('.log-checkbox').addEventListener('change', (e) => {
+              item.done = e.target.checked;
+              saveLogs();
+              renderAll();
+            });
+
+            // 点击标签循环切换
+            row.querySelector('.tag-pill').addEventListener('click', () => {
+              const idx = TAGS.indexOf(item.tag);
+              item.tag = TAGS[(idx + 1) % TAGS.length];
+              saveLogs();
+              renderAll();
+            });
+
+            // 行内编辑
+            const textEl = row.querySelector('.log-text');
+            textEl.addEventListener('click', () => {
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.className = 'log-edit-input';
+              input.value = item.text;
+              textEl.replaceWith(input);
+              input.focus();
+
+              const commit = () => {
+                const val = input.value.trim();
+                if (val) item.text = val;
+                saveLogs();
+                renderAll();
+              };
+              input.addEventListener('blur', commit);
+              input.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') commit();
+                if (ev.key === 'Escape') renderAll();
+              });
+            });
+
+            // 置顶
+            row.querySelector('[data-act="pin"]').addEventListener('click', () => {
+              item.pinned = !item.pinned;
+              saveLogs();
+              renderAll();
+              showToast(item.pinned ? '已置顶到右侧栏' : '已取消置顶');
+            });
+
+            // 切换优先级
+            row.querySelector('[data-act="prio"]').addEventListener('click', () => {
+              const order = ['normal', 'high', 'urgent'];
+              item.priority = order[(order.indexOf(item.priority) + 1) % order.length];
+              saveLogs();
+              renderAll();
+            });
+
+            // 删除
+            row.querySelector('[data-act="del"]').addEventListener('click', () => {
+              logs = logs.filter(l => l.id !== item.id);
+              saveLogs();
+              renderAll();
+              showToast('已删除该条记录');
+            });
+
+            listEl.appendChild(row);
+          });
+
+          groupEl.appendChild(headerEl);
+          groupEl.appendChild(listEl);
+          timelineContainer.appendChild(groupEl);
         });
+      }
+
+      function renderAll() {
+        renderStats();
+        renderPinned();
+        renderTimeline();
+      }
+
+      // 随手便签自动保存
+      let scratchTimer = null;
+      scratchpad.addEventListener('input', () => {
+        scratchStatus.textContent = '正在保存...';
+        clearTimeout(scratchTimer);
+        scratchTimer = setTimeout(() => {
+          localStorage.setItem(SCRATCH_KEY, scratchpad.value);
+          scratchStatus.textContent = `已保存 (${getNowTimeStr()})`;
+        }, 300);
       });
 
-      // 导出 JSON 备份
-      document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      document.getElementById('clearScratchBtn').addEventListener('click', () => {
+        if (!scratchpad.value) return;
+        if (confirm('确定清空右侧随手便签内容吗？')) {
+          scratchpad.value = '';
+          localStorage.removeItem(SCRATCH_KEY);
+          scratchStatus.textContent = '已清空';
+        }
+      });
+
+      // 日报/周报生成器
+      const reportModal = document.getElementById('reportModal');
+      const reportRange = document.getElementById('reportRange');
+      const reportFormat = document.getElementById('reportFormat');
+      const reportOutput = document.getElementById('reportOutput');
+
+      function generateReportText() {
+        const range = reportRange.value;
+        const fmt = reportFormat.value;
+        const today = getTodayStr();
+
+        let targetLogs = [];
+        let title = '';
+
+        if (range === 'today') {
+          targetLogs = logs.filter(l => l.date === today);
+          title = `工作日报（${today}）`;
+        } else {
+          const cutoff = new Date();
+          cutoff.setDate(cutoff.getDate() - 6);
+          const cutoffStr = getTodayStr(cutoff);
+          targetLogs = logs.filter(l => l.date >= cutoffStr && l.date <= today);
+          title = `工作周报（${cutoffStr} 至 ${today}）`;
+        }
+
+        const doneList = targetLogs.filter(l => l.done);
+        const pendingList = targetLogs.filter(l => !l.done);
+
+        if (fmt === 'markdown') {
+          let md = `### 📋 ${title}
+
+`;
+          md += `#### ✅ 已完成工作（${doneList.length} 项）
+`;
+          if (doneList.length === 0) {
+            md += `- 暂无已完成记录
+`;
+          } else {
+            doneList.forEach((item, idx) => {
+              const prefix = range === 'week' ? `[${item.date.slice(5)}] ` : '';
+              md += `${idx + 1}. **【${item.tag}】** ${prefix}${item.text}
+`;
+            });
+          }
+          md += `
+#### ⏳ 进行中 / 下一步计划（${pendingList.length} 项）
+`;
+          if (pendingList.length === 0) {
+            md += `- 今日事项已全部闭环
+`;
+          } else {
+            pendingList.forEach((item, idx) => {
+              const prio = item.priority === 'urgent' ? '「紧急」' : item.priority === 'high' ? '「重点」' : '';
+              md += `${idx + 1}. **【${item.tag}】**${prio} ${item.text}
+`;
+            });
+          }
+          reportOutput.value = md;
+        } else {
+          let txt = `【${title}】
+
+`;
+          txt += `一、已完成工作（${doneList.length}项）
+`;
+          if (doneList.length === 0) {
+            txt += `  暂无已完成记录
+`;
+          } else {
+            doneList.forEach((item, idx) => {
+              const prefix = range === 'week' ? `(${item.date.slice(5)}) ` : '';
+              txt += `  ${idx + 1}. [${item.tag}] ${prefix}${item.text}
+`;
+            });
+          }
+          txt += `
+二、推进中与后续计划（${pendingList.length}项）
+`;
+          if (pendingList.length === 0) {
+            txt += `  当前事项已全部完成
+`;
+          } else {
+            pendingList.forEach((item, idx) => {
+              txt += `  ${idx + 1}. [${item.tag}] ${item.text}
+`;
+            });
+          }
+          reportOutput.value = txt;
+        }
+      }
+
+      document.getElementById('openReportBtn').addEventListener('click', () => {
+        generateReportText();
+        reportModal.classList.add('open');
+      });
+      document.getElementById('refreshReportBtn').addEventListener('click', generateReportText);
+      reportRange.addEventListener('change', generateReportText);
+      reportFormat.addEventListener('change', generateReportText);
+
+      const closeModal = () => reportModal.classList.remove('open');
+      document.getElementById('closeReportBtn').addEventListener('click', closeModal);
+      document.getElementById('closeReportBtn2').addEventListener('click', closeModal);
+      reportModal.addEventListener('click', (e) => {
+        if (e.target === reportModal) closeModal();
+      });
+
+      document.getElementById('copyReportBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(reportOutput.value);
+          showToast('汇报内容已复制到剪贴板');
+        } catch (err) {
+          reportOutput.select();
+          document.execCommand('copy');
+          showToast('已复制汇报内容');
+        }
+      });
+
+      // 导出 Markdown 文件
+      document.getElementById('exportMdBtn').addEventListener('click', () => {
+        const groups = {};
+        logs.forEach(item => {
+          if (!groups[item.date]) groups[item.date] = [];
+          groups[item.date].push(item);
+        });
+        const dates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+        let content = `# 🌿 青禾工作日志归档
+
+导出时间：${getTodayStr()} ${getNowTimeStr()}
+
+`;
+        dates.forEach(d => {
+          content += `## ${d}
+
+`;
+          groups[d].forEach(item => {
+            const box = item.done ? '[x]' : '[ ]';
+            const slot = item.slot ? ` (${item.slot})` : '';
+            content += `- ${box} \`${item.time}\`${slot} **【${item.tag}】** ${item.text}
+`;
+          });
+          content += `
+`;
+        });
+        if (scratchpad.value.trim()) {
+          content += `---
+
+## 🍃 随手灵感便签
+
+${scratchpad.value.trim()}
+`;
+        }
+        downloadFile(`工作日志_${getTodayStr()}.md`, content, 'text/markdown;charset=utf-8');
+        showToast('已导出 Markdown 文件');
+      });
+
+      // 备份与恢复 JSON
+      document.getElementById('backupJsonBtn').addEventListener('click', () => {
+        const payload = {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          logs,
+          scratchpad: scratchpad.value
+        };
+        downloadFile(`工作日志备份_${getTodayStr()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+        showToast('JSON 备份已下载');
+      });
+
+      const importFileInput = document.getElementById('importFileInput');
+      document.getElementById('importJsonBtn').addEventListener('click', () => importFileInput.click());
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.logs)) {
+              logs = data.logs;
+              saveLogs();
+            }
+            if (typeof data.scratchpad === 'string') {
+              scratchpad.value = data.scratchpad;
+              localStorage.setItem(SCRATCH_KEY, scratchpad.value);
+            }
+            renderAll();
+            showToast('数据恢复成功');
+          } catch (err) {
+            alert('备份文件格式不正确，无法解析');
+          }
+          importFileInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `暖心经期助手备份_${getTodayStr()}.json`;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('备份文件已开始下载');
-      });
+      }
 
-      // 导入恢复 JSON
-      const fileInput = document.getElementById('importFileInput');
-      document.getElementById('importJsonBtn').addEventListener('click', () => fileInput.click());
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (evt) => {
-          try {
-            const imported = JSON.parse(evt.target.result);
-            if (!imported || !Array.isArray(imported.periods)) {
-              throw new Error('无效的备份格式');
-            }
-            appData = {
-              settings: { ...defaultData.settings, ...(imported.settings || {}) },
-              periods: imported.periods,
-              dailyLogs: imported.dailyLogs || {}
-            };
-            saveData();
-            showToast('数据导入恢复成功！');
-          } catch (err) {
-            showToast('导入失败：请确认选择的是正确的 JSON 备份文件');
-          }
-          fileInput.value = '';
-        };
-        reader.readAsText(file);
-      });
-    }
-
-    // 初始化启动
-    initEvents();
-    renderAll();
+      // 启动
+      loadData();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
